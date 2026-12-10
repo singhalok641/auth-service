@@ -1,0 +1,20 @@
+package com.scaler.notificationservice.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
+import org.springframework.kafka.listener.DefaultErrorHandler;
+import org.springframework.util.backoff.FixedBackOff;
+
+@Configuration
+public class KafkaErrorConfig {
+
+    // A message that keeps failing: try again 2 times, 1 second apart, then move it to the
+    // dead-letter topic and go on with the next message.
+    @Bean
+    public DefaultErrorHandler errorHandler(KafkaTemplate<Object, Object> template) {
+        DeadLetterPublishingRecoverer toDeadLetter = new DeadLetterPublishingRecoverer(template);
+        return new DefaultErrorHandler(toDeadLetter, new FixedBackOff(1000L, 2));
+    }
+}

@@ -1,0 +1,7 @@
+// In AuthService, with the other fields:
+private final UserEventPublisher userEventPublisher;
+
+// In signup, the old line   return userRepo.save(user);   becomes:
+User saved = userRepo.save(user);
+userEventPublisher.userRegistered(saved);
+return saved;
